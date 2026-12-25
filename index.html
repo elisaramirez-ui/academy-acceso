@@ -111,7 +111,8 @@ textarea:focus{border-color:var(--pur);box-shadow:0 0 0 3px var(--pur2)}
             <textarea id="fbTxt" placeholder="Escríbenos qué te gustó o qué mejorarías..."></textarea>
             <button class="btn" id="fbBtn" onclick="enviarFb()">Enviar mi opinión</button>
           </div>
-          <div id="fbThanks" class="hide center"><p class="lead" style="margin-top:16px">¡Gracias! 🧡 Tu opinión quedó registrada.</p><button class="btn" style="margin-top:14px;width:100%" onclick="entrarPlataforma()">Entrar a la Academy →</button></div>
+          <div id="fbThanks" class="hide center"><p class="lead" style="margin-top:16px">¡Gracias! 🧡 Tu opinión quedó registrada.</p><button class="btn" style="margin-top:14px;width:100%" onclick="entrarPlataforma()">Ver mi avance →</button></div>
+          <div id="avance" class="hide" style="margin-top:4px"></div>
         </div>
         <div id="accMsg" class="msg"></div>
         <div id="fbMsg" class="msg"></div>
@@ -130,8 +131,33 @@ async function call(fn,body){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
     body:JSON.stringify(body)});return await r.json()}catch(e){return{ok:false,mensaje:"Error de conexión."}}
 }
-const PLATAFORMA="https://claude.ai/artifact/1D1T92zt7YGQoza6mUJdik";
-function entrarPlataforma(){location.href=PLATAFORMA}
+function entrarPlataforma(){
+  show("fbBox",false);show("fbThanks",false);
+  var bienv=document.querySelector("#accDone .center");if(bienv)bienv.style.display="none";
+  show("avance",true);cargarAvance();
+}
+async function cargarAvance(){
+  var cont=document.getElementById("avance");
+  cont.innerHTML='<p class="lead" style="text-align:center">Cargando tu avance…</p>';
+  var r=await call("academy-mi-avance",{id:window.__id,token:window.__token});
+  if(!r||!r.ok){cont.innerHTML='<p class="lead" style="text-align:center">No pudimos cargar tu avance.<br>'+((r&&r.mensaje)||"")+'</p>';return}
+  if(r.sin_datos){cont.innerHTML='<p class="lead" style="text-align:center">'+(r.mensaje||"Aún no hay datos de tu avance.")+'</p>';return}
+  var f=function(n){return Number(n||0).toLocaleString("es-MX")};
+  var money=function(n){return "$"+Number(n||0).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(r.moneda||"MXN")};
+  var metric=function(lbl,val){return '<div style="flex:1;min-width:92px;background:#fff;border:1px solid #E6E4EA;border-radius:10px;padding:12px"><div style="font-size:22px;font-weight:800;color:#8E1E81">'+val+'</div><div style="font-size:11px;color:#6B6875;font-weight:700;margin-top:2px">'+lbl+'</div></div>'};
+  var bars="";
+  if(r.siguiente){
+    var b=function(lbl,v,meta){if(!meta||meta<=0)return"";var p=Math.min(100,Math.round(v/meta*100));var ok=v>=meta;return '<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700"><span>'+lbl+'</span><span style="color:'+(ok?"#1C7A47":"#6B6875")+'">'+f(v)+' / '+f(meta)+(ok?" ✓":"")+'</span></div><div style="height:8px;background:#EDEAEF;border-radius:5px;margin-top:4px;overflow:hidden"><i style="display:block;height:100%;width:'+p+'%;background:'+(ok?"#1C7A47":"linear-gradient(90deg,#FE8840,#E31C78)")+'"></i></div></div>'};
+    bars='<div style="background:#FDE7F1;border-radius:12px;padding:14px;margin-top:14px"><div style="font-size:13px;font-weight:800;color:#E31C78;margin-bottom:6px">Avance a '+r.siguiente.nombre+'</div>'+b("Puntos personales",r.pp,r.siguiente.pp)+b("Puntos grupales",r.pg,r.siguiente.pg)+b("Volumen total",r.pt,r.siguiente.pt)+b("Frontales",r.frontales,r.siguiente.frontales)+b("Activos",r.activos,r.siguiente.activos)+'</div>';
+  }
+  cont.innerHTML=''
+    +'<div style="text-align:center;margin-bottom:6px"><div style="font-size:12px;color:#6B6875;font-weight:800;letter-spacing:.08em">TU AVANCE · PERIODO '+r.periodo+'</div><div style="display:inline-block;margin-top:8px;background:linear-gradient(120deg,#FE8840,#E31C78 55%,#8E1E81);color:#fff;font-weight:800;font-size:18px;padding:8px 18px;border-radius:999px">'+r.rango_nombre+'</div></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">'+metric("Puntos personales",f(r.pp))+metric("Puntos grupales",f(r.pg))+'</div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+metric("Frontales",f(r.frontales))+metric("Activos",f(r.activos))+metric("Directos en tu red",f(r.directos))+'</div>'
+    +'<div style="background:linear-gradient(120deg,#FE8840,#E31C78 55%,#8E1E81);color:#fff;border-radius:12px;padding:16px;margin-top:12px;text-align:center"><div style="font-size:12px;font-weight:700;opacity:.9">Comisión del periodo</div><div style="font-size:30px;font-weight:900;margin-top:2px">'+money(r.comision)+'</div><div style="font-size:11px;opacity:.85;margin-top:4px">Uninivel '+money(r.uninivel)+(r.generacional>0?" · Generacional "+money(r.generacional):"")+'</div></div>'
+    +bars
+    +'<p style="font-size:11px;color:#6B6875;text-align:center;margin-top:14px">Datos reales de tu red al periodo '+r.periodo+'. Volúmenes en puntos (PVN).</p>';
+}
 function show(id,on){document.getElementById(id).classList.toggle("hide",!on)}
 function msg(box,text,kind){const m=document.getElementById(box);m.className="msg "+kind;m.textContent=text}
 function clearMsg(box){const m=document.getElementById(box);m.className="msg";m.textContent=""}
