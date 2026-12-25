@@ -111,7 +111,7 @@ textarea:focus{border-color:var(--pur);box-shadow:0 0 0 3px var(--pur2)}
             <textarea id="fbTxt" placeholder="Escríbenos qué te gustó o qué mejorarías..."></textarea>
             <button class="btn" id="fbBtn" onclick="enviarFb()">Enviar mi opinión</button>
           </div>
-          <div id="fbThanks" class="hide center"><p class="lead" style="margin-top:16px">¡Gracias! 🧡 Tu opinión quedó registrada.</p><button class="btn" style="margin-top:14px;width:100%" onclick="entrarPlataforma()">Ver mi avance →</button></div>
+          <div id="fbThanks" class="hide center"><p class="lead" style="margin-top:16px">¡Gracias! 🧡 Tu opinión quedó registrada.</p><button class="btn" style="margin-top:14px;width:100%" onclick="entrarPlataforma()">Entrar a la Academy →</button></div>
           <div id="avance" class="hide" style="margin-top:4px"></div>
         </div>
         <div id="accMsg" class="msg"></div>
@@ -131,11 +131,7 @@ async function call(fn,body){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
     body:JSON.stringify(body)});return await r.json()}catch(e){return{ok:false,mensaje:"Error de conexión."}}
 }
-function entrarPlataforma(){
-  show("fbBox",false);show("fbThanks",false);
-  var bienv=document.querySelector("#accDone .center");if(bienv)bienv.style.display="none";
-  show("avance",true);cargarAvance();
-}
+function entrarPlataforma(){location.href="https://claude.ai/artifact/1D1T92zt7YGQoza6mUJdik"}
 async function cargarAvance(){
   var cont=document.getElementById("avance");
   cont.innerHTML='<p class="lead" style="text-align:center">Cargando tu avance…</p>';
