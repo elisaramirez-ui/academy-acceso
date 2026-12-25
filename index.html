@@ -131,7 +131,7 @@ async function call(fn,body){
     headers:{"Content-Type":"application/json","Authorization":"Bearer "+ANON,"apikey":ANON},
     body:JSON.stringify(body)});return await r.json()}catch(e){return{ok:false,mensaje:"Error de conexión."}}
 }
-function entrarPlataforma(){location.href="https://claude.ai/artifact/1D1T92zt7YGQoza6mUJdik"}
+function entrarPlataforma(){location.href="/plataforma.html?id="+encodeURIComponent(window.__id||"")}
 async function cargarAvance(){
   var cont=document.getElementById("avance");
   cont.innerHTML='<p class="lead" style="text-align:center">Cargando tu avance…</p>';
